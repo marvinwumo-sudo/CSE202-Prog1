@@ -1,7 +1,7 @@
 /*
  *  CSE202: Big Integer Manipulation Program
- *  Full name:
- *  Full Lehigh Email Address:
+ *  Full name:Mo Wu
+ *  Full Lehigh Email Address: mow225@lehigh.edu
 */
 
 #include <stdio.h>
@@ -20,44 +20,130 @@ typedef struct two_quadwords big_integer;
 union value{
   big_integer binary;
   char hex[16];
-};
+};        
 
 // Prototypes of the methods to manipulate big integers
-
+char hexDigit(char c){
+   if (c >= '0' && c <= '9') {
+        return c - '0'; // Convert '0' to '9' to integer 0 to 9
+    } else if (c >= 'a' && c <= 'f') {
+        return c - 'a' + 10; // Convert 'a' to 'f' to integer 10 to 15
+    } else if (c >= 'A' && c <= 'F') {
+        return c - 'A' + 10; // Convert 'A' to 'F' to integer 10 to 15
+    } else {
+        return -1; // Invalid hex digit, return -1 to indicate an error
+    }
+}
 // reads a big integer from string input and stores it in the union v
 // returns 0 if the hexadecimal number is invalid, 1 otherwise
-int read_big_integer(union value *v, char *input);
-char hexDigit(char c);
+int read_big_integer(union value *v, char *input){
+    if (strlen(input) != 32) {
+        return 0; // Invalid length
+    }
+    for (int i = 0; i < 16; i++) {
+        char c1 = input[i * 2];
+        char c2 = input[i * 2 + 1];
+        if (hexDigit(c1) == -1 || hexDigit(c2) == -1) {
+            return 0; // Invalid hex digit
+        }
+        
+        // On Little Endian systems, store the bytes in reverse order
+        v->hex[15 - i] = (hexDigit(c1) << 4) | hexDigit(c2);
+    }    
+}
+
 // writes the value of b to standard output as 32 hex characters
-void write_big_integer(union value b);
+void write_big_integer(union value b){
+   for (int i = 0; i < 16; i++) {
+        printf("%02x", (unsigned char)b.hex[i]);
+    }
+    printf("\n");
+}
 
 // performs b1 & b2 and stores the result in b1_and_b2
 void and_big_integers(big_integer b1, big_integer b2,
-                      big_integer *b1_and_b2);
+                      big_integer *b1_and_b2){
+                        b1_and_b2->binary.lsq = b1.lsq & b2.lsq;
+                        b1_and_b2->binary.msq = b1.msq & b2.msq;
+                      }
 
 // performs b1 | b2 and stores the result in b1_or_b2
 void or_big_integers(big_integer b1, big_integer b2,
-                    big_integer *b1_or_b2);
+                    big_integer *b1_or_b2){
+                        b1_and_b2->binary.lsq = b1.lsq | b2.lsq;
+                        b1_and_b2->binary.msq = b1.msq | b2.msq;
+                      }
 
 // performs b1 ^ b2 and stores the result in b1_xor_b2
 void xor_big_integers(big_integer b1, big_integer b2,
-                      big_integer *b1_xor_b2);
+                      big_integer *b1_xor_b2)
+                      {
+                        b1_and_b2->binary.lsq = b1.lsq ^ b2.lsq;
+                        b1_and_b2->binary.msq = b1.msq ^ b2.msq;
+                      }
 
 // performs ~b and stores the result in b
-void not_big_integer(big_integer *b);
+void not_big_integer(big_integer *b)
+                      {
+                        b->binary.lsq = ~b->binary.lsq
+                        b->binary.msq = ~b->binary.msq
+                      }
+
 
 // performs b << k and stores the result in b
-void shift_big_integer_left(big_integer *b, unsigned k);
+void shift_big_integer_left(big_integer *b, unsigned k){
+    if(k<=64){
+        unsigned long carry_out = (b->binary.lsq >> (64 - k));
+        b->binary.msq <<= k;
+        b->binary.msq |= carry_out;
+        b->binary.lsq <<= k;
+    }else{
+        b->binary.msq = b->binary.lsq << (k-64);
+        b->binary.lsq <<= 64;
+    }
+}
 
 // performs b >> k and stores the result in b
-void shift_big_integer_right(big_integer *b, unsigned k);
+void shift_big_integer_right(big_integer *b, unsigned k){
+    if(k<=64){
+        unsigned long carry_out = (b->binary.msq << (64 - k));
+        b->binary.lsq >>= k;
+        b->binary.lsq = carry_out | b->binary.lsq;
+        b->binary.msq >>= k;
+
+    }else{
+        
+        b->binary.lsq = b->binary.msq >> (k-64);
+        b->binary.msq >>= 64;
+
+
+    }
+}
 
 // performs b1+b2 and stores the result in sum
 // returns 1 if overflow occurs, 0 otherwise
-int add_big_integers(big_integer b1, big_integer b2, big_integer *sum);
+int add_big_integers(big_integer b1, big_integer b2, big_integer *sum){
+    sum->binary.lsq = b1.lsq + b2.lsq;
+    sum->binary.msq = b1.msq + b2.msq;
+
+    if (b1.lsq > b1.lsq + b2.lsq) {
+        // Overflow in the least significant quadword
+        sum->binary.msq += 1;
+    }
+
+    return (b1.msq > b1.msq + b2.msq);
+}
 
 // prints the message and value followed by the program usage message
-void print_usage(const char *message, const char* value);
+void print_usage(const char *message, const char* value){
+  if (value != NULL) {
+        printf("%s %s\n", message, value);
+    } else {
+        printf("%s\n", message);
+    }
+    printf("Usage: ./prog1 operation operand1 [operand2]\n");
+
+}
 
 // main method
 int main(int argc, char* argv[]){
@@ -65,6 +151,106 @@ int main(int argc, char* argv[]){
       printf("Too many or too few arguments\n");
       return 0;
     }
-    /* write your code here */
+    // Parse operation and operands
+    char* operation = argv[1];
+    char* operand1_hex = argv[2];
+    char* operand2_hex = (argc == 4) ? argv[3] : NULL;
+
+    union value operand1;
+    union value operand2;
+    union value result;
+
+    // Read and validate the first operand
+    if (!read_big_integer(&operand1, operand1_hex)) {
+        print_usage("Invalid operand1 (not hexadecimal):", operand1_hex);
+        return 1;
+    }
+
+    // Perform the specified operation
+    if (strcmp(operation, "not") == 0) {
+        not_big_integer(&operand1.binary);
+        printf("~ %s = \n", operand1_hex);
+        write_big_integer(operand1);
+    } else if (strcmp(operation, "and") == 0) {
+        if (operand2_hex == NULL) {
+            print_usage("Missing operand2 for 'and' operation", NULL);
+            return 1;
+        }
+        if (!read_big_integer(&operand2, operand2_hex)) {
+            print_usage("Invalid operand2 (not hexadecimal):", operand2_hex);
+            return 1;
+        }
+        and_big_integers(operand1.binary, operand2.binary, &result.binary);
+        printf("%s &\n ",operand1_hex);
+        printf("%s =\n ",operand2_hex);
+        write_big_integer(result);
+    } else if (strcmp(operation, "or") == 0) {
+        if (operand2_hex == NULL) {
+            print_usage("Missing operand2 for 'or' operation", NULL);
+            return 1;
+        }
+        if (!read_big_integer(&operand2, operand2_hex)) {
+            print_usage("Invalid operand2 (not hexadecimal):", operand2_hex);
+            return 1;
+        }
+        or_big_integers(operand1.binary, operand2.binary, &result.binary);
+        printf("%s |\n ",operand1_hex);
+        printf("%s =\n ",operand2_hex);
+        write_big_integer(result);
+    } else if (strcmp(operation, "xor") == 0) {
+        if (operand2_hex == NULL) {
+            print_usage("Missing operand2 for 'xor' operation", NULL);
+            return 1;
+        }
+        if (!read_big_integer(&operand2, operand2_hex)) {
+            print_usage("Invalid operand2 (not hexadecimal):", operand2_hex);
+            return 1;
+        }
+        xor_big_integers(operand1.binary, operand2.binary, &result.binary);
+        printf("%s ^\n ",operand1_hex);
+        printf("%s =\n ",operand2_hex);
+        write_big_integer(result);
+    } else if (strcmp(operation, "sl") == 0) {
+        if (operand2_hex == NULL) {
+            print_usage("Missing shift count for 'sl' operation", NULL);
+            return 1;
+        }
+        unsigned shift_count = atoi(operand1_hex);
+        shift_big_integer_left(&operand1.binary, shift_count);
+        printf("%s << %u = \n", operand2_hex, shift_count);
+        write_big_integer(operand1);
+    } else if (strcmp(operation, "sr") == 0) {
+        if (operand2_hex == NULL) {
+            print_usage("Missing shift count for 'sr' operation", NULL);
+            return 1;
+        }
+        unsigned shift_count = atoi(operand1_hex);
+        shift_big_integer_right(&operand1.binary, shift_count);
+        printf("%s >> %u = \n", operand2_hex, shift_count);
+        write_big_integer(operand1);
+    } else if (strcmp(operation, "add") == 0) {
+        if (operand2_hex == NULL) {
+            print_usage("Missing operand2 for 'add' operation", NULL);
+            return 1;
+        }
+        if (!read_big_integer(&operand2, operand2_hex)) {
+            print_usage("Invalid operand2 (not hexadecimal):", operand2_hex);
+            return 1;
+        }
+        int carry = add_big_integers(operand1.binary, operand2.binary, &result.binary);
+        printf("%s +\n ",operand1_hex);
+        printf("%s =\n ",operand2_hex);
+        write_big_integer(result);
+        if (carry) {
+            printf("- Overflow) ");
+        } else {
+            printf("\n");
+        }
+        
+    } else {
+        print_usage("Invalid operation: '%s'", operation);
+        return 1;
+    }
+    
     return 0;
 }

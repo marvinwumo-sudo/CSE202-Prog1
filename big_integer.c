@@ -161,10 +161,10 @@ int main(int argc, char* argv[]){
     union value result;
 
     // Read and validate the first operand
-    if (!read_big_integer(&operand1, operand1_hex)) {
+    /*if (!read_big_integer(&operand1, operand1_hex)) {
         print_usage("Invalid operand1 (not hexadecimal):", operand1_hex);
         return 1;
-    }
+    }*/
 
     // Perform the specified operation
     if (strcmp(operation, "not") == 0) {

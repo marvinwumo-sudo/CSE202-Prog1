@@ -63,58 +63,58 @@ void write_big_integer(union value b){
 // performs b1 & b2 and stores the result in b1_and_b2
 void and_big_integers(big_integer b1, big_integer b2,
                       big_integer *b1_and_b2){
-                        b1_and_b2->binary.lsq = b1.lsq & b2.lsq;
-                        b1_and_b2->binary.msq = b1.msq & b2.msq;
+                        b1_and_b2->lsq = b1.lsq & b2.lsq;
+                        b1_and_b2->msq = b1.msq & b2.msq;
                       }
 
 // performs b1 | b2 and stores the result in b1_or_b2
 void or_big_integers(big_integer b1, big_integer b2,
                     big_integer *b1_or_b2){
-                        b1_and_b2->binary.lsq = b1.lsq | b2.lsq;
-                        b1_and_b2->binary.msq = b1.msq | b2.msq;
+                        b1_or_b2->lsq = b1.lsq | b2.lsq;
+                        b1_or_b2->msq = b1.msq | b2.msq;
                       }
 
 // performs b1 ^ b2 and stores the result in b1_xor_b2
 void xor_big_integers(big_integer b1, big_integer b2,
                       big_integer *b1_xor_b2)
                       {
-                        b1_and_b2->binary.lsq = b1.lsq ^ b2.lsq;
-                        b1_and_b2->binary.msq = b1.msq ^ b2.msq;
+                        b1_xor_b2->lsq = b1.lsq ^ b2.lsq;
+                        b1_xor_b2->msq = b1.msq ^ b2.msq;
                       }
 
 // performs ~b and stores the result in b
 void not_big_integer(big_integer *b)
                       {
-                        b->binary.lsq = ~b->binary.lsq
-                        b->binary.msq = ~b->binary.msq
+                        b->lsq = ~b->lsq;
+                        b->msq = ~b->msq;
                       }
 
 
 // performs b << k and stores the result in b
 void shift_big_integer_left(big_integer *b, unsigned k){
     if(k<=64){
-        unsigned long carry_out = (b->binary.lsq >> (64 - k));
-        b->binary.msq <<= k;
-        b->binary.msq |= carry_out;
-        b->binary.lsq <<= k;
+        unsigned long carry_out = (b->lsq >> (64 - k));
+        b->msq <<= k;
+        b->msq |= carry_out;
+        b->lsq <<= k;
     }else{
-        b->binary.msq = b->binary.lsq << (k-64);
-        b->binary.lsq <<= 64;
+        b->msq = b->lsq << (k-64);
+        b->lsq <<= 64;
     }
 }
 
 // performs b >> k and stores the result in b
 void shift_big_integer_right(big_integer *b, unsigned k){
     if(k<=64){
-        unsigned long carry_out = (b->binary.msq << (64 - k));
-        b->binary.lsq >>= k;
-        b->binary.lsq = carry_out | b->binary.lsq;
-        b->binary.msq >>= k;
+        unsigned long carry_out = (b->msq << (64 - k));
+        b->lsq >>= k;
+        b->lsq = carry_out | b->lsq;
+        b->msq >>= k;
 
     }else{
         
-        b->binary.lsq = b->binary.msq >> (k-64);
-        b->binary.msq >>= 64;
+        b->lsq = b->msq >> (k-64);
+        b->msq >>= 64;
 
 
     }
@@ -123,12 +123,12 @@ void shift_big_integer_right(big_integer *b, unsigned k){
 // performs b1+b2 and stores the result in sum
 // returns 1 if overflow occurs, 0 otherwise
 int add_big_integers(big_integer b1, big_integer b2, big_integer *sum){
-    sum->binary.lsq = b1.lsq + b2.lsq;
-    sum->binary.msq = b1.msq + b2.msq;
+    sum->lsq = b1.lsq + b2.lsq;
+    sum->msq = b1.msq + b2.msq;
 
     if (b1.lsq > b1.lsq + b2.lsq) {
         // Overflow in the least significant quadword
-        sum->binary.msq += 1;
+        sum->msq += 1;
     }
 
     return (b1.msq > b1.msq + b2.msq);

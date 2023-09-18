@@ -49,7 +49,8 @@ int read_big_integer(union value *v, char *input){
         
         // On Little Endian systems, store the bytes in reverse order
         v->hex[15 - i] = (hexDigit(c1) << 4) | hexDigit(c2);
-    }    
+    }   
+    return 1; 
 }
 
 // writes the value of b to standard output as 32 hex characters
@@ -85,8 +86,8 @@ void xor_big_integers(big_integer b1, big_integer b2,
 // performs ~b and stores the result in b
 void not_big_integer(big_integer *b)
                       {
-                        b->lsq = ~b->lsq;
-                        b->msq = ~b->msq;
+                        b->lsq = ~(b->lsq);
+                        b->msq = ~(b->msq);
                       }
 
 

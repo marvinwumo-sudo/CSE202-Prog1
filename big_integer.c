@@ -56,9 +56,9 @@ int read_big_integer(union value *v, char *input){
 // writes the value of b to standard output as 32 hex characters
 void write_big_integer(union value b){
    for (int i = 0; i < 16; i++) {
-        printf("%02x", (unsigned char)b.hex[15-i]);
+        printf("%02x ", (unsigned char)b.hex[15-i]);
     }
-    printf("\n");
+    //printf("\n");
 }
 
 // performs b1 & b2 and stores the result in b1_and_b2
@@ -174,8 +174,9 @@ int main(int argc, char* argv[]){
         return 1;
         }
         not_big_integer(&operand1.binary);
-        printf("~ %s = \n", operand1_hex);
+        printf("~ %s = ", operand1_hex);
         write_big_integer(operand1);
+        printf("\n");
     } else if (strcmp(operation, "and") == 0) {
         if (operand2_hex == NULL) {
             print_usage("Missing operand2 for 'and' operation", NULL);
@@ -193,6 +194,7 @@ int main(int argc, char* argv[]){
         printf("%s &\n ",operand1_hex);
         printf("%s =\n ",operand2_hex);
         write_big_integer(result);
+        printf("\n");
     } else if (strcmp(operation, "or") == 0) {
         if (operand2_hex == NULL) {
             print_usage("Missing operand2 for 'or' operation", NULL);
@@ -210,6 +212,7 @@ int main(int argc, char* argv[]){
         printf("%s |\n ",operand1_hex);
         printf("%s =\n ",operand2_hex);
         write_big_integer(result);
+        printf("\n");
     } else if (strcmp(operation, "xor") == 0) {
         if (operand2_hex == NULL) {
             print_usage("Missing operand2 for 'xor' operation", NULL);
@@ -227,6 +230,7 @@ int main(int argc, char* argv[]){
         printf("%s ^\n ",operand1_hex);
         printf("%s =\n ",operand2_hex);
         write_big_integer(result);
+        printf("\n");
     } else if (strcmp(operation, "sl") == 0) {
         if (operand2_hex == NULL) {
             print_usage("Missing shift count for 'sl' operation", NULL);
@@ -239,8 +243,9 @@ int main(int argc, char* argv[]){
             return 1;
         }
         shift_big_integer_left(&operand2.binary, shift_count);
-        printf("%s << %u = \n", operand2_hex, shift_count);
+        printf("%s << %u = ", operand2_hex, shift_count);
         write_big_integer(operand2);
+        printf("\n");
     } else if (strcmp(operation, "sr") == 0) {
         if (operand2_hex == NULL) {
             print_usage("Missing shift count for 'sr' operation", NULL);
@@ -252,8 +257,9 @@ int main(int argc, char* argv[]){
             return 1;
         }
         shift_big_integer_right(&operand2.binary, shift_count);
-        printf("%s >> %u = \n", operand2_hex, shift_count);
+        printf("%s >> %u = ", operand2_hex, shift_count);
         write_big_integer(operand2);
+        printf("\n");
     } else if (strcmp(operation, "add") == 0) {
         if (operand2_hex == NULL) {
             print_usage("Missing operand2 for 'add' operation", NULL);
@@ -269,8 +275,8 @@ int main(int argc, char* argv[]){
         }
         
         int carry = add_big_integers(operand1.binary, operand2.binary, &result.binary);
-        printf("%s +\n ",operand1_hex);
-        printf("%s = ",operand2_hex);
+        printf("%s +\n",operand1_hex);
+        printf("%s =\n",operand2_hex);
         write_big_integer(result);
         if (carry) {
             printf("- Overflow\n ");
@@ -279,7 +285,7 @@ int main(int argc, char* argv[]){
         }
         
     } else {
-        print_usage("Invalid operation: %s", operation);
+        print_usage("Invalid operation: ", operation);
         return 1;
     }
     

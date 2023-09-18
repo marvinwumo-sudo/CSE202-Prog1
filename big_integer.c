@@ -48,7 +48,7 @@ int read_big_integer(union value *v, char *input){
         }
         
         // On Little Endian systems, store the bytes in reverse order
-        v->hex[15 - i] = (hexDigit(c1) << 4) | hexDigit(c2);
+        v->hex[15 - i] = (hexDigit(c2) << 4) | hexDigit(c1);
     }   
     return 1; 
 }
@@ -243,13 +243,13 @@ int main(int argc, char* argv[]){
         printf("%s =\n ",operand2_hex);
         write_big_integer(result);
         if (carry) {
-            printf("- Overflow) ");
+            printf("- Overflow\n ");
         } else {
             printf("\n");
         }
         
     } else {
-        print_usage("Invalid operation: '%s'", operation);
+        print_usage("Invalid operation: %s", operation);
         return 1;
     }
     

@@ -48,7 +48,7 @@ int read_big_integer(union value *v, char *input){
         }
         
         // On Little Endian systems, store the bytes in reverse order
-        v->hex[15 - i] = (hexDigit(c2) << 4) | hexDigit(c1);
+        v->hex[i] = (hexDigit(c1) << 4) | hexDigit(c2);
     }   
     return 1; 
 }
@@ -142,7 +142,7 @@ void print_usage(const char *message, const char* value){
     } else {
         printf("%s\n", message);
     }
-    printf("Usage: ./prog1 operation operand1 [operand2]\n");
+    //printf("Usage: ./prog1 operation operand1 [operand2]\n");
 
 }
 
@@ -169,6 +169,10 @@ int main(int argc, char* argv[]){
 
     // Perform the specified operation
     if (strcmp(operation, "not") == 0) {
+        if (!read_big_integer(&operand1, operand1_hex)) {
+        print_usage("Invalid hex value:", operand1_hex);
+        return 1;
+        }
         not_big_integer(&operand1.binary);
         printf("~ %s = \n", operand1_hex);
         write_big_integer(operand1);
@@ -177,8 +181,12 @@ int main(int argc, char* argv[]){
             print_usage("Missing operand2 for 'and' operation", NULL);
             return 1;
         }
+        if (!read_big_integer(&operand1, operand1_hex)) {
+        print_usage("Invalid hex value:", operand1_hex);
+        return 1;
+        }
         if (!read_big_integer(&operand2, operand2_hex)) {
-            print_usage("Invalid operand2 (not hexadecimal):", operand2_hex);
+            print_usage("Invalid hex value:", operand2_hex);
             return 1;
         }
         and_big_integers(operand1.binary, operand2.binary, &result.binary);
@@ -190,8 +198,12 @@ int main(int argc, char* argv[]){
             print_usage("Missing operand2 for 'or' operation", NULL);
             return 1;
         }
+        if (!read_big_integer(&operand1, operand1_hex)) {
+        print_usage("Invalid hex value:", operand1_hex);
+        return 1;
+        }
         if (!read_big_integer(&operand2, operand2_hex)) {
-            print_usage("Invalid operand2 (not hexadecimal):", operand2_hex);
+            print_usage("Invalid hex value:", operand2_hex);
             return 1;
         }
         or_big_integers(operand1.binary, operand2.binary, &result.binary);
@@ -203,8 +215,12 @@ int main(int argc, char* argv[]){
             print_usage("Missing operand2 for 'xor' operation", NULL);
             return 1;
         }
+        if (!read_big_integer(&operand1, operand1_hex)) {
+        print_usage("Invalid hex value:", operand1_hex);
+        return 1;
+        }
         if (!read_big_integer(&operand2, operand2_hex)) {
-            print_usage("Invalid operand2 (not hexadecimal):", operand2_hex);
+            print_usage("Invalid hex value:", operand2_hex);
             return 1;
         }
         xor_big_integers(operand1.binary, operand2.binary, &result.binary);
@@ -216,28 +232,42 @@ int main(int argc, char* argv[]){
             print_usage("Missing shift count for 'sl' operation", NULL);
             return 1;
         }
+        
         unsigned shift_count = atoi(operand1_hex);
-        shift_big_integer_left(&operand1.binary, shift_count);
+        if (!read_big_integer(&operand2, operand2_hex)) {
+            print_usage("Invalid hex value:", operand2_hex);
+            return 1;
+        }
+        shift_big_integer_left(&operand2.binary, shift_count);
         printf("%s << %u = \n", operand2_hex, shift_count);
-        write_big_integer(operand1);
+        write_big_integer(operand2);
     } else if (strcmp(operation, "sr") == 0) {
         if (operand2_hex == NULL) {
             print_usage("Missing shift count for 'sr' operation", NULL);
             return 1;
         }
         unsigned shift_count = atoi(operand1_hex);
-        shift_big_integer_right(&operand1.binary, shift_count);
+        if (!read_big_integer(&operand2, operand2_hex)) {
+            print_usage("Invalid hex value:", operand2_hex);
+            return 1;
+        }
+        shift_big_integer_right(&operand2.binary, shift_count);
         printf("%s >> %u = \n", operand2_hex, shift_count);
-        write_big_integer(operand1);
+        write_big_integer(operand2);
     } else if (strcmp(operation, "add") == 0) {
         if (operand2_hex == NULL) {
             print_usage("Missing operand2 for 'add' operation", NULL);
             return 1;
         }
+        if (!read_big_integer(&operand1, operand1_hex)) {
+        print_usage("Invalid hex value:", operand1_hex);
+        return 1;
+        }
         if (!read_big_integer(&operand2, operand2_hex)) {
-            print_usage("Invalid operand2 (not hexadecimal):", operand2_hex);
+            print_usage("Invalid hex value:", operand2_hex);
             return 1;
         }
+        
         int carry = add_big_integers(operand1.binary, operand2.binary, &result.binary);
         printf("%s +\n ",operand1_hex);
         printf("%s =\n ",operand2_hex);

@@ -154,7 +154,7 @@ char* add_space(const char *input) {
     int new_len = len + len / 4; // Calculate new length with spaces
 
     // Allocate memory for the modified string
-    char *result = (char *)malloc(new_len + 1); // +1 for the null terminator
+    char *result = (char *)malloc(new_len + 2); // +1 for the null terminator
 
     int j = 0;
     for (int i = 0; i < len; i++) {
@@ -164,7 +164,8 @@ char* add_space(const char *input) {
         }
         result[j++] = input[i];
     }
-    result[j] = '\0'; // Add null terminator
+    result[j] = ' '; 
+    result[j+1] = '\0'; // Add null terminator
 
     return result;
 }
@@ -214,8 +215,8 @@ int main(int argc, char* argv[]){
             return 1;
         }
         and_big_integers(operand1.binary, operand2.binary, &result.binary);
-        printf("%s &\n",operand1_hex);
-        printf("%s =\n",operand2_hex);
+        printf("%s &\n",add_space(operand1_hex));
+        printf("%s =\n",add_space(operand2_hex));
         write_big_integer(result);
         printf("\n");
     } else if (strcmp(operation, "or") == 0) {
@@ -232,8 +233,8 @@ int main(int argc, char* argv[]){
             return 1;
         }
         or_big_integers(operand1.binary, operand2.binary, &result.binary);
-        printf("%s |\n",operand1_hex);
-        printf("%s =\n",operand2_hex);
+        printf("%s |\n",add_space(operand1_hex));
+        printf("%s =\n",add_space(operand2_hex));
         write_big_integer(result);
         printf("\n");
     } else if (strcmp(operation, "xor") == 0) {
@@ -250,8 +251,8 @@ int main(int argc, char* argv[]){
             return 1;
         }
         xor_big_integers(operand1.binary, operand2.binary, &result.binary);
-        printf("%s ^\n",operand1_hex);
-        printf("%s =\n",operand2_hex);
+        printf("%s ^\n",add_space(operand1_hex));
+        printf("%s =\n",add_space(operand2_hex));
         write_big_integer(result);
         printf("\n");
     } else if (strcmp(operation, "sl") == 0) {
@@ -266,7 +267,7 @@ int main(int argc, char* argv[]){
             return 1;
         }
         shift_big_integer_left(&operand2.binary, shift_count);
-        printf("%s << %u = ", operand2_hex, shift_count);
+        printf("%s << %u = ", add_space(operand2_hex), shift_count);
         write_big_integer(operand2);
         printf("\n");
     } else if (strcmp(operation, "sr") == 0) {
@@ -280,7 +281,7 @@ int main(int argc, char* argv[]){
             return 1;
         }
         shift_big_integer_right(&operand2.binary, shift_count);
-        printf("%s >> %u = ", operand2_hex, shift_count);
+        printf("%s >> %u = ", add_space(operand2_hex), shift_count);
         write_big_integer(operand2);
         printf("\n");
     } else if (strcmp(operation, "add") == 0) {
@@ -298,11 +299,11 @@ int main(int argc, char* argv[]){
         }
         
         int carry = add_big_integers(operand1.binary, operand2.binary, &result.binary);
-        printf("%s +\n",operand1_hex);
-        printf("%s =\n",operand2_hex);
+        printf("%s +\n",add_space(operand1_hex));
+        printf("%s =\n",add_space(operand2_hex));
         write_big_integer(result);
         if (carry) {
-            printf("- Overflow\n ");
+            printf(" - Overflow\n ");
         } else {
             printf("\n");
         }

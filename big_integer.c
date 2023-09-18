@@ -56,7 +56,11 @@ int read_big_integer(union value *v, char *input){
 // writes the value of b to standard output as 32 hex characters
 void write_big_integer(union value b){
    for (int i = 0; i < 16; i++) {
-        printf("%02x ", (unsigned char)b.hex[15-i]);
+        printf("%02x", (unsigned char)b.hex[15-i]);
+        if((i%2)!=0){
+            printf(" ");
+        }
+        
     }
     //printf("\n");
 }
@@ -191,8 +195,8 @@ int main(int argc, char* argv[]){
             return 1;
         }
         and_big_integers(operand1.binary, operand2.binary, &result.binary);
-        printf("%s &\n ",operand1_hex);
-        printf("%s =\n ",operand2_hex);
+        printf("%s &\n",operand1_hex);
+        printf("%s =\n",operand2_hex);
         write_big_integer(result);
         printf("\n");
     } else if (strcmp(operation, "or") == 0) {
@@ -209,8 +213,8 @@ int main(int argc, char* argv[]){
             return 1;
         }
         or_big_integers(operand1.binary, operand2.binary, &result.binary);
-        printf("%s |\n ",operand1_hex);
-        printf("%s =\n ",operand2_hex);
+        printf("%s |\n",operand1_hex);
+        printf("%s =\n",operand2_hex);
         write_big_integer(result);
         printf("\n");
     } else if (strcmp(operation, "xor") == 0) {
@@ -227,8 +231,8 @@ int main(int argc, char* argv[]){
             return 1;
         }
         xor_big_integers(operand1.binary, operand2.binary, &result.binary);
-        printf("%s ^\n ",operand1_hex);
-        printf("%s =\n ",operand2_hex);
+        printf("%s ^\n",operand1_hex);
+        printf("%s =\n",operand2_hex);
         write_big_integer(result);
         printf("\n");
     } else if (strcmp(operation, "sl") == 0) {

@@ -149,6 +149,26 @@ void print_usage(const char *message, const char* value){
     //printf("Usage: ./prog1 operation operand1 [operand2]\n");
 
 }
+void add_space(char *input) {
+    int len = strlen(input);
+    int new_len = len + len / 4; // Calculate new length with spaces
+
+    // Allocate memory for the modified string
+    char result[new_len + 1]; // +1 for the null terminator
+
+    int j = 0;
+    for (int i = 0; i < len; i++) {
+        // Add a space every four characters
+        if (i > 0 && i % 4 == 0) {
+            result[j++] = ' ';
+        }
+        result[j++] = input[i];
+    }
+    result[j] = '\0'; // Add null terminator
+
+    // Copy the modified string back to the original input
+    strcpy(input, result);
+}
 
 // main method
 int main(int argc, char* argv[]){
@@ -178,7 +198,7 @@ int main(int argc, char* argv[]){
         return 1;
         }
         not_big_integer(&operand1.binary);
-        printf("~ %s = ", operand1_hex);
+        printf("~ %s = ", add_space(operand1_hex));
         write_big_integer(operand1);
         printf("\n");
     } else if (strcmp(operation, "and") == 0) {
@@ -289,7 +309,7 @@ int main(int argc, char* argv[]){
         }
         
     } else {
-        print_usage("Invalid operation: ", operation);
+        print_usage("Invalid operation:", operation);
         return 1;
     }
     

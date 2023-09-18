@@ -100,7 +100,7 @@ void shift_big_integer_left(big_integer *b, unsigned k){
         b->lsq <<= k;
     }else{
         b->msq = b->lsq << (k-64);
-        b->lsq <<= 64;
+        b->lsq =0;
     }
 }
 
@@ -115,7 +115,7 @@ void shift_big_integer_right(big_integer *b, unsigned k){
     }else{
         
         b->lsq = b->msq >> (k-64);
-        b->msq >>= 64;
+        b->msq = 0;
 
 
     }

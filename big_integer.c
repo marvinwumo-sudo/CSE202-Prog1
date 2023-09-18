@@ -48,7 +48,7 @@ int read_big_integer(union value *v, char *input){
         }
         
         // On Little Endian systems, store the bytes in reverse order
-        v->hex[i] = (hexDigit(c1) << 4) | hexDigit(c2);
+        v->hex[15-i] = (hexDigit(c1) << 4) | hexDigit(c2);
     }   
     return 1; 
 }

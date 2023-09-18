@@ -113,9 +113,9 @@ void shift_big_integer_right(big_integer *b, unsigned k){
         b->msq >>= k;
 
     }else{
-        
+        long sign_bit = (b->msq >>63);
         b->lsq = b->msq >> (k-64);
-        b->msq = 0;
+        b->msq = sign_bit;
 
 
     }

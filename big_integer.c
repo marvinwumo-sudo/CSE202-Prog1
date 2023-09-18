@@ -135,8 +135,13 @@ int add_big_integers(big_integer b1, big_integer b2, big_integer *sum){
         // Overflow in the least significant quadword
         sum->msq += 1;
     }
-
-    return (b1.msq > b1.msq + b2.msq);
+    if ((b1.msq > b1.msq + b2.msq) ||
+        ((b1.msq < 0) && (b2.msq < 0) && (sum->msq >= 0)) ||
+        ((b1.msq > 0) && (b2.msq > 0) && (sum->msq <= 0))) {
+        // Overflow occurred in the most significant quadword
+        return 1; 
+    }
+    return 0;
 }
 
 // prints the message and value followed by the program usage message

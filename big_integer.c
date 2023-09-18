@@ -149,12 +149,12 @@ void print_usage(const char *message, const char* value){
     //printf("Usage: ./prog1 operation operand1 [operand2]\n");
 
 }
-void add_space(char *input) {
+char* add_space(const char *input) {
     int len = strlen(input);
     int new_len = len + len / 4; // Calculate new length with spaces
 
     // Allocate memory for the modified string
-    char result[new_len + 1]; // +1 for the null terminator
+    char *result = (char *)malloc(new_len + 1); // +1 for the null terminator
 
     int j = 0;
     for (int i = 0; i < len; i++) {
@@ -166,8 +166,7 @@ void add_space(char *input) {
     }
     result[j] = '\0'; // Add null terminator
 
-    // Copy the modified string back to the original input
-    strcpy(input, result);
+    return result;
 }
 
 // main method
